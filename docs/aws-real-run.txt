@@ -1,0 +1,93 @@
+=== REAL AWS RUN: nextwork-aurora-database-with-ec2  2026-12-02 20:18 CST  region us-east-1 ===
+AMI (AL2023 latest via SSM): ami-000d209a4fc9822c4
+$ terraform init -input=false -no-color
+Initializing the backend...
+Initializing provider plugins...
+- Finding hashicorp/aws versions matching "~> 5.70"...
+- Finding hashicorp/random versions matching "~> 3.6"...
+- Finding hashicorp/archive versions matching "~> 2.6"...
+- Installing hashicorp/random v3.9.1...
+- Installed hashicorp/random v3.9.1 (signed by HashiCorp)
+- Installing hashicorp/archive v2.8.1...
+- Installed hashicorp/archive v2.8.1 (signed by HashiCorp)
+- Installing hashicorp/aws v5.100.0...
+- Installed hashicorp/aws v5.100.0 (signed by HashiCorp)
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+Terraform has been successfully initialized!
+$ terraform apply -auto-approve -input=false -no-color -var ami_id=ami-000d209a4fc9822c4 -var project_tag=nextwork-aurora-database-with-ec2
+aws_security_group.ec2: Creating...
+aws_security_group.ec2: Creation complete after 2s [id=sg-0dab2c0e2d5767931]
+aws_security_group.db: Creating...
+aws_instance.client: Creating...
+aws_security_group.db: Creation complete after 2s [id=sg-073def989f2eb94ff]
+aws_rds_cluster.aurora: Creating...
+aws_instance.client: Creation complete after 13s [id=i-0109bc82ab8cf7632]
+aws_rds_cluster.aurora: Creation complete after 33s [id=nextwork-aurora]
+aws_rds_cluster_instance.writer: Creating...
+aws_rds_cluster_instance.writer: Creation complete after 5m6s [id=nextwork-aurora-writer]
+Apply complete! Resources: 5 added, 0 changed, 0 destroyed.
+Outputs:
+cluster_id = "nextwork-aurora"
+db_sg = "sg-073def989f2eb94ff"
+ec2_sg = "sg-0dab2c0e2d5767931"
+writer_endpoint = "nextwork-aurora.cluster-c8bsm2aio8m7.us-east-1.rds.amazonaws.com"
+$ terraform output -no-color
+cluster_id = "nextwork-aurora"
+db_sg = "sg-073def989f2eb94ff"
+ec2_sg = "sg-0dab2c0e2d5767931"
+writer_endpoint = "nextwork-aurora.cluster-c8bsm2aio8m7.us-east-1.rds.amazonaws.com"
+$ python3 checks.py
+PASS: Aurora MySQL cluster created
+PASS: cluster has a writer instance
+PASS: DB SG admits 3306 only from the EC2 SG
+ALL 3 CHECKS PASSED
+$ ./real-extra.sh
+--- Aurora cluster
+aurora-mysql	8.0.mysql_aurora.3.10.3	available	nextwork-aurora.cluster-c8bsm2aio8m7.us-east-1.rds.amazonaws.com
+db.t3.medium	available	False
+mysql  Ver 15.1 Distrib 10.5.29-MariaDB, for Linux (x86_64) using  EditLine wrapper
+--- from EC2: connect to nextwork-aurora.cluster-c8bsm2aio8m7.us-east-1.rds.amazonaws.com, create the table, insert + read rows
++----------------------+
+| aurora_mysql_version |
++----------------------+
+| 8.0.42               |
++----------------------+
++--------------------+
+| Database           |
++--------------------+
+| information_schema |
+| mysql              |
+| performance_schema |
+| sample             |
+| sys                |
++--------------------+
++----+--------------+-----------+
+| ID | NAME         | ADDRESS   |
++----+--------------+-----------+
+|  1 | Ada Lovelace | London    |
+|  2 | Grace Hopper | Arlington |
++----+--------------+-----------+
+=== checks finished 20:24 CST ===
+=== TEARDOWN 2026-12-02 20:24 CST ===
+$ terraform destroy -auto-approve -input=false -no-color -var ami_id=ami-000d209a4fc9822c4 -var project_tag=nextwork-aurora-database-with-ec2
+aws_rds_cluster_instance.writer: Destroying... [id=nextwork-aurora-writer]
+aws_instance.client: Destroying... [id=i-0109bc82ab8cf7632]
+aws_instance.client: Destruction complete after 30s
+aws_rds_cluster_instance.writer: Destruction complete after 5m5s
+aws_rds_cluster.aurora: Destroying... [id=nextwork-aurora]
+aws_rds_cluster.aurora: Destruction complete after 41s
+aws_security_group.db: Destroying... [id=sg-073def989f2eb94ff]
+aws_security_group.db: Destruction complete after 0s
+aws_security_group.ec2: Destroying... [id=sg-0dab2c0e2d5767931]
+aws_security_group.ec2: Destruction complete after 1s
+Destroy complete! Resources: 5 destroyed.
+$ terraform state list   (should be empty)
+$ aws resourcegroupstaggingapi get-resources --tag-filters Key=Project,Values=nextwork-aurora-database-with-ec2
+arn:aws:ec2:us-east-1:<ACCOUNT_ID>:volume/vol-03032abbcc358891f	arn:aws:ec2:us-east-1:<ACCOUNT_ID>:instance/i-0109bc82ab8cf7632
+(the tagging API can still list just-terminated instances/volumes for a while; direct checks below are authoritative)
+$ live EC2 instances / volumes / VPCs tagged Project=nextwork-aurora-database-with-ec2 (should be empty)
+=== teardown verified 20:31 CST ===
+$ aws rds describe-db-clusters / describe-db-instances  (after teardown: no output = nothing left)

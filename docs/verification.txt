@@ -1,0 +1,78 @@
+$ PATH=/workspace/nextwork-portfolio/.venv/bin:$PATH TF_PLUGIN_CACHE_DIR=/workspace/nextwork-portfolio/tf-plugin-cache ./local-test.sh && ./mysql-connect-test.sh
+
+Success! The configuration is valid.
+
+Apply complete! Resources: 5 added, 0 changed, 0 destroyed.
+cluster_id = "nextwork-aurora"
+db_sg = "sg-90a1ed8d7097ac629"
+ec2_sg = "sg-94eda788e27288b01"
+writer_endpoint = "nextwork-aurora.cluster-mc83rcn5am9g.us-east-1.rds.amazonaws.com"
+PASS: Aurora MySQL cluster created
+PASS: cluster has a writer instance
+PASS: DB SG admits 3306 only from the EC2 SG
+ALL 3 CHECKS PASSED
+From the 'EC2' client container:
+mysql_version
+8.0.46
+Database
+information_schema
+performance_schema
+sample
+ID	NAME	ADDRESS
+1	Ada Lovelace	London
+2	Grace Hopper	Arlington
+PASS: connected over the network, created table, inserted + read 2 rows
+Unable to find image 'mysql:8.0' locally
+8.0: Pulling from library/mysql
+edf85873f64e: Pulling fs layer
+6ef6c7b50a93: Pulling fs layer
+e3e5d1ac74c1: Pulling fs layer
+0d74d296605b: Pulling fs layer
+297d04cfe470: Pulling fs layer
+4c8a3e0d4e4b: Pulling fs layer
+a63160a5eda1: Pulling fs layer
+0d74d296605b: Waiting
+7534d1db9f8d: Pulling fs layer
+297d04cfe470: Waiting
+4c8a3e0d4e4b: Waiting
+a63160a5eda1: Waiting
+49ec2dab01d9: Pulling fs layer
+7534d1db9f8d: Waiting
+49ec2dab01d9: Waiting
+ab24264a27e9: Pulling fs layer
+96d30d9fbee8: Pulling fs layer
+ab24264a27e9: Waiting
+96d30d9fbee8: Waiting
+6ef6c7b50a93: Verifying Checksum
+6ef6c7b50a93: Download complete
+e3e5d1ac74c1: Verifying Checksum
+e3e5d1ac74c1: Download complete
+297d04cfe470: Verifying Checksum
+297d04cfe470: Download complete
+0d74d296605b: Verifying Checksum
+0d74d296605b: Download complete
+4c8a3e0d4e4b: Download complete
+7534d1db9f8d: Download complete
+edf85873f64e: Download complete
+ab24264a27e9: Verifying Checksum
+ab24264a27e9: Download complete
+96d30d9fbee8: Verifying Checksum
+96d30d9fbee8: Download complete
+a63160a5eda1: Verifying Checksum
+a63160a5eda1: Download complete
+49ec2dab01d9: Download complete
+edf85873f64e: Pull complete
+6ef6c7b50a93: Pull complete
+e3e5d1ac74c1: Pull complete
+0d74d296605b: Pull complete
+297d04cfe470: Pull complete
+4c8a3e0d4e4b: Pull complete
+a63160a5eda1: Pull complete
+7534d1db9f8d: Pull complete
+49ec2dab01d9: Pull complete
+ab24264a27e9: Pull complete
+96d30d9fbee8: Pull complete
+Digest: sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+Status: Downloaded newer image for mysql:8.0
+
+[exit code 0]
